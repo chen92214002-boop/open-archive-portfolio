@@ -16,6 +16,8 @@ export type DocPreview = { src: string; name: string };
 type State = {
   phase: 'loading' | 'ready' | 'error';
   message?: string;
+  /** 0–1 while the file is arriving; undefined once it is all here. */
+  progress?: number;
 };
 
 export default function DocViewer({ doc, onClose }: { doc: DocPreview; onClose: () => void }) {
@@ -43,7 +45,36 @@ export default function DocViewer({ doc, onClose }: { doc: DocPreview; onClose: 
       try {
         const response = await fetch(doc.src);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const buffer = await response.arrayBuffer();
+
+        // Read the body in chunks so the sheet can report how far along the
+        // download is. A 2 MB script over a thin link is a real wait, and an
+        // unchanging "正在打开文档…" reads as a hung page.
+        const total = Number(response.headers.get('content-length') ?? 0);
+        let buffer: ArrayBuffer;
+        if (response.body && total > 0) {
+          const reader = response.body.getReader();
+          const chunks: Uint8Array[] = [];
+          let received = 0;
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            received += value.length;
+            if (!alive) return;
+            setState({ phase: 'loading', progress: Math.min(1, received / total) });
+          }
+          const merged = new Uint8Array(received);
+          let offset = 0;
+          for (const chunk of chunks) {
+            merged.set(chunk, offset);
+            offset += chunk.length;
+          }
+          buffer = merged.buffer;
+        } else {
+          buffer = await response.arrayBuffer();
+        }
+
+        if (alive) setState({ phase: 'loading' });
         // Loaded only now: a few hundred kilobytes that a visitor looking at
         // photos should never download.
         const { renderAsync } = await import('docx-preview');
@@ -99,7 +130,16 @@ export default function DocViewer({ doc, onClose }: { doc: DocPreview; onClose: 
           <div className="archive-doc-body" ref={body} />
           {state.phase !== 'ready' && (
             <p className={`archive-doc-tip${state.phase === 'error' ? ' is-error' : ''}`}>
-              {state.phase === 'loading' ? '正在打开文档…' : `文档打不开（${state.message ?? '未知原因'}）。`}
+              {state.phase === 'loading'
+                ? (state.progress === undefined
+                  ? '正在排版文档…'
+                  : `正在下载文档 ${Math.round(state.progress * 100)}%`)
+                : `文档打不开（${state.message ?? '未知原因'}）。`}
+              {state.phase === 'loading' && state.progress !== undefined && (
+                <span className="archive-doc-bar-meter" aria-hidden="true">
+                  <span style={{ width: `${Math.round(state.progress * 100)}%` }} />
+                </span>
+              )}
               {state.phase === 'error' && (
                 <a href={doc.src} download={doc.name}>下载原件</a>
               )}

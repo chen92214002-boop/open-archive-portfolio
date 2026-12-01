@@ -15,6 +15,7 @@ import { ArrowDownToLine, Minus, Plus, X } from 'lucide-react';
 export type PdfPreview = { src: string; name: string };
 
 type Phase = 'loading' | 'ready' | 'error';
+type Stage = 'engine' | 'file' | 'render';
 
 export default function PdfViewer({ doc, onClose }: { doc: PdfPreview; onClose: () => void }) {
   const pages = useRef<HTMLDivElement>(null);
@@ -23,6 +24,8 @@ export default function PdfViewer({ doc, onClose }: { doc: PdfPreview; onClose: 
   const [message, setMessage] = useState('');
   const [count, setCount] = useState(0);
   const [zoom, setZoom] = useState(1);
+  const [step, setStep] = useState<Stage>('engine');
+  const [progress, setProgress] = useState<number | undefined>(undefined);
 
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -38,6 +41,8 @@ export default function PdfViewer({ doc, onClose }: { doc: PdfPreview; onClose: 
     setPhase('loading');
     setMessage('');
     setCount(0);
+    setStep('engine');
+    setProgress(undefined);
     host?.replaceChildren();
     stage.current?.scrollTo({ top: 0 });
 
@@ -47,9 +52,18 @@ export default function PdfViewer({ doc, onClose }: { doc: PdfPreview; onClose: 
         const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
         pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
         if (!alive || !host) return;
+        setStep('file');
         const task = pdfjs.getDocument({ url: doc.src });
+        // Reported per chunk: pdf.js walks the file's cross-reference table
+        // first, so a long scan can sit at 0% for a moment before it moves.
+        task.onProgress = ({ loaded, total }: { loaded: number; total: number }) => {
+          if (!alive || !total) return;
+          setProgress(Math.min(1, loaded / total));
+        };
         const pdf = await task.promise;
         if (!alive || !host) return;
+        setStep('render');
+        setProgress(undefined);
         setCount(pdf.numPages);
 
         // Render above the display size so widening a page does not turn the
@@ -117,7 +131,18 @@ export default function PdfViewer({ doc, onClose }: { doc: PdfPreview; onClose: 
         <div className="archive-pdf-pages" ref={pages} style={{ width: `${Math.round(zoom * 100)}%` }} />
         {phase !== 'ready' && (
           <p className={`archive-doc-tip${phase === 'error' ? ' is-error' : ''}`}>
-            {phase === 'loading' ? '正在打开文档…' : `文档打不开（${message || '未知原因'}）。`}
+            {phase === 'error'
+              ? `文档打不开（${message || '未知原因'}）。`
+              : step === 'engine'
+                ? '正在准备阅读器…'
+                : step === 'file'
+                  ? (progress === undefined ? '正在读取 PDF…' : `正在下载 PDF ${Math.round(progress * 100)}%`)
+                  : '正在排版页面…'}
+            {phase === 'loading' && progress !== undefined && (
+              <span className="archive-doc-bar-meter" aria-hidden="true">
+                <span style={{ width: `${Math.round(progress * 100)}%` }} />
+              </span>
+            )}
             {phase === 'error' && <a href={doc.src} download={doc.name}>下载原件</a>}
           </p>
         )}

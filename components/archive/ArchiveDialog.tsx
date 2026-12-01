@@ -22,6 +22,9 @@ import PdfViewer from './PdfViewer';
 import type { PdfPreview } from './PdfViewer';
 import FileSlot from './FileSlot';
 import PictureStrip from './PictureStrip';
+import Thumb from './Thumb';
+import VideoPlayer from './VideoPlayer';
+import { isClip } from './media';
 import { FONT_PRESETS } from './fontPresets';
 import { getGalleryEdit, getGalleryEditServer, subscribeGalleryEdit } from './galleryEdit';
 import { portfolioModules } from './modules';
@@ -29,9 +32,30 @@ import type { ModuleId } from './timeline';
 import ResumeDetails from './ResumeDetails';
 import RichText from './RichText';
 
-// A row can hold a clip next to its stills; the enlarged view then has to play
-// it instead of showing a broken image.
-const CLIP_SRC = /\.(mp4|webm|mov|m4v|ogv)$/i;
+/**
+ * The enlarged still, with the wait made visible.
+ *
+ * An opening picture is the one file people wait for on purpose, and the scans
+ * behind it are a megabyte or two. Silence during that read looked exactly like
+ * a broken link, so the frame says what it is doing.
+ */
+function ShotImage({ src }: { src: string }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(false), [src]);
+  return (
+    <>
+      <img
+        className="archive-shot-image"
+        src={src}
+        alt=""
+        decoding="async"
+        onLoad={() => setReady(true)}
+        onClick={(event) => event.stopPropagation()}
+      />
+      {!ready && <p className="archive-shot-loading">正在载入原图…</p>}
+    </>
+  );
+}
 
 export type ArchiveDetail =
   | { type: 'module'; id: ModuleId }
@@ -343,7 +367,7 @@ function WorkLightbox({ work, workIndex, onView }: {
         >
           <div className="archive-lightbox-zoomable" style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})` }}>
             {work.video ? (
-              <video
+              <VideoPlayer
                 src={work.video}
                 poster={work.poster ?? work.image}
                 width={work.width}
@@ -586,13 +610,14 @@ export default function ArchiveDialog({ detail, onClose, onView }: ArchiveDialog
                   onClick={() => openClip(reason.media, reason.poster, reason.title)}
                   aria-label={`播放视频：${reason.title}`}
                 >
-                  <video
+                  <VideoPlayer
                     src={reason.media}
                     poster={reason.poster ?? undefined}
                     width={reason.width || undefined}
                     height={reason.height || undefined}
                     data-oa-story={reason.id}
                     data-oa-media-array="reasons"
+                    defer
                     autoPlay
                     muted
                     loop
@@ -641,12 +666,13 @@ export default function ArchiveDialog({ detail, onClose, onView }: ArchiveDialog
                       onClick={() => openClip(story.media, story.poster, story.title)}
                       aria-label={`播放视频：${story.title}`}
                     >
-                      <video
+                      <VideoPlayer
                         src={story.media}
                         poster={story.poster ?? undefined}
                         width={story.width || undefined}
                         height={story.height || undefined}
                         data-oa-story={story.id}
+                        defer
                         autoPlay
                         muted
                         loop
@@ -683,7 +709,7 @@ export default function ArchiveDialog({ detail, onClose, onView }: ArchiveDialog
         {module?.id === 'works' && <div className="archive-detail-works">
           {portfolioWorks.map(item => <article key={item.id}>
             <button className="archive-detail-work-button" type="button" onClick={() => onView(item.id)} aria-label={`View ${item.title}`}>
-              <img src={item.thumbnail} alt={item.alt} loading="lazy" decoding="async" />
+              <Thumb src={item.thumbnail} alt={item.alt} />
             </button>
             <h3>{item.title}</h3>
           </article>)}
@@ -723,8 +749,8 @@ export default function ArchiveDialog({ detail, onClose, onView }: ArchiveDialog
             ><ChevronRight size={24} /></button>
           </>
         )}
-        {CLIP_SRC.test(shot.list[shot.index]) ? (
-          <video
+        {isClip(shot.list[shot.index]) ? (
+          <VideoPlayer
             className="archive-shot-video"
             src={shot.list[shot.index]}
             controls
@@ -733,7 +759,7 @@ export default function ArchiveDialog({ detail, onClose, onView }: ArchiveDialog
             onClick={(event) => event.stopPropagation()}
           />
         ) : (
-          <img className="archive-shot-image" src={shot.list[shot.index]} alt="" onClick={(event) => event.stopPropagation()} />
+          <ShotImage src={shot.list[shot.index]} />
         )}
         <p className="archive-shot-count">{shot.index + 1} / {shot.list.length}</p>
       </div>
@@ -748,7 +774,7 @@ export default function ArchiveDialog({ detail, onClose, onView }: ArchiveDialog
           <span className="archive-clip-name">{clip.title || '视频'}</span>
           <button type="button" className="archive-clip-close" onClick={() => setClip(null)} aria-label="关闭视频"><X size={20} /></button>
         </div>
-        <video
+        <VideoPlayer
           className="archive-clip-video"
           src={clip.src}
           poster={clip.poster}

@@ -1,9 +1,32 @@
 import { Plus } from 'lucide-react';
+import { isClip, posterOf, thumbOf } from './media';
 
-// A tile is not always a still: a clip belongs in the same row when it is the
-// artefact being shown (a cut-down, an animatic). Extension, not MIME, because
-// the row stores file names, not upload metadata.
-const CLIP_SRC = /\.(mp4|webm|mov|m4v|ogv)$/i;
+/**
+ * A tile is a door, not the room. Both kinds draw a cheap stand-in — a 720px
+ * thumbnail for a still, a single frame grab for a clip — and the real file is
+ * fetched only when the reader opens it. Before this, a row of eight clips
+ * meant eight `<video preload="metadata">` elements and a dozen megabytes
+ * before the row could even settle.
+ */
+function TileArt({ src }: { src: string }) {
+  if (isClip(src)) {
+    return <img src={posterOf(src)} alt="" loading="lazy" decoding="async" />;
+  }
+  return (
+    <img
+      src={thumbOf(src)}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      // Files uploaded before thumbnails existed still resolve — a miss simply
+      // falls back to the original rather than leaving a broken tile.
+      onError={(event) => {
+        const img = event.currentTarget;
+        if (img.src !== src) img.src = src;
+      }}
+    />
+  );
+}
 
 /**
  * The row of stills under a block of copy: storyboard frames, set photos,
@@ -41,23 +64,17 @@ export default function PictureStrip({ id, array, pictures, fit = 'cover', empty
   return (
     <div className={`archive-detail-pictures${fit === 'contain' ? ' is-contain' : ''}`} data-oa-picture-list={id} data-oa-pictures-array={array}>
       {list.map((src, index) => {
-        const isClip = CLIP_SRC.test(src);
+        const clip = isClip(src);
         return (
-          <span key={`${src}-${index}`} className={`archive-detail-picture-cell${isClip ? ' is-clip' : ''}`}>
+          <span key={`${src}-${index}`} className={`archive-detail-picture-cell${clip ? ' is-clip' : ''}`}>
             <button
               type="button"
               className="archive-detail-picture"
               onClick={() => onOpen(list, index)}
-              title={isClip ? '点击播放' : '点击查看大图'}
+              title={clip ? '点击播放' : '点击查看大图'}
             >
-              {isClip ? (
-                <>
-                  <video src={src} preload="metadata" muted loop playsInline />
-                  <span className="archive-detail-picture-play" aria-hidden="true">▶</span>
-                </>
-              ) : (
-                <img src={src} alt="" loading="lazy" decoding="async" />
-              )}
+              <TileArt src={src} />
+              {clip && <span className="archive-detail-picture-play" aria-hidden="true">▶</span>}
             </button>
             {/* Only visible in edit mode: a row that can only grow is a trap. */}
             <button
@@ -66,8 +83,8 @@ export default function PictureStrip({ id, array, pictures, fit = 'cover', empty
               data-oa-remove-picture={id}
               data-oa-pictures-array={array}
               data-oa-picture-index={index}
-              title={isClip ? '删除这个视频' : '删除这张图片'}
-              aria-label={isClip ? '删除这个视频' : '删除这张图片'}
+              title={clip ? '删除这个视频' : '删除这张图片'}
+              aria-label={clip ? '删除这个视频' : '删除这张图片'}
             >×</button>
           </span>
         );

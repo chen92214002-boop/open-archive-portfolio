@@ -76,7 +76,7 @@ export const reasons: Reason[] = [
     tag: 'Practice',
     file: workAsset('upload-43c936057a.docx'),
     fileName: '宠物领养中心微综艺_完整策划案.docx',
-    fileBytes: 2263595,
+    fileBytes: 774329,
     pictures: [workAsset('upload-3b48aba225.jpg'), workAsset('upload-14d778c2cf.mp4'), workAsset('upload-b548dccc7c.mp4'), workAsset('upload-2f8d5da934.mp4'), workAsset('upload-9a2a951e13.mp4'), workAsset('upload-9102783047.mp4')],
     media: workAsset('upload-93660e76c9.jpg'),
     kind: 'image',

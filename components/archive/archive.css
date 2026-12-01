@@ -279,6 +279,9 @@ body[data-oa-editing] .archive-detail-picture-add { display: flex; }
    a height cap so a portrait cut-down does not tower over the stills. */
 .archive-detail-picture-cell.is-clip { flex: 0 1 auto; max-width: 220px; }
 .archive-detail-picture-cell.is-clip .archive-detail-picture { display: flex; align-items: center; justify-content: center; aspect-ratio: auto; min-height: 100px; background: #111; }
+/* A clip tile now draws its own frame grab, so it obeys the same size cap the
+   video element used to: never taller than 200px, never wider than 220px. */
+.archive-detail-picture-cell.is-clip .archive-detail-picture img { width: auto; height: auto; max-width: 220px; max-height: 200px; object-fit: contain; }
 .archive-detail-picture-cell.is-clip .archive-detail-picture video { width: auto; height: auto; max-width: 220px; max-height: 200px; object-fit: contain; }
 .archive-detail-pictures.is-contain .archive-detail-picture video { width: auto; height: auto; max-width: 100%; max-height: 360px; object-fit: contain; }
 .archive-detail-picture-play { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #0c0c0ccc; color: #fff; font: 400 9px/1 'Inter', sans-serif; padding-left: 2px; pointer-events: none; }
@@ -336,6 +339,13 @@ body[data-oa-editing] .archive-detail-picture-add { display: flex; }
 .archive-pdf-page canvas { display: block; width: 100%; height: auto; }
 .archive-doc-tip.is-error { color: #8f2f2f; }
 .archive-doc-tip a { color: inherit; text-decoration: underline; }
+/* A download that reports itself. The bar sits under the sentence so the two
+   read as one line of status instead of a spinner with no end in sight. */
+.archive-doc-bar-meter { display: block; width: min(280px, 62vw); height: 2px; margin: 0 auto; background: #1717172e; overflow: hidden; }
+.archive-doc-bar-meter span { display: block; height: 100%; background: #171717; transition: width .2s linear; }
+/* The enlarged still's file is a megabyte or two; say so rather than showing a
+   dark rectangle that looks like a dead image. */
+.archive-shot-loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; color: #ffffffad; font: 400 12px/1 'Inter', 'PingFang SC', sans-serif; letter-spacing: .08em; pointer-events: none; }
 /* The library ships its own grey page frame and 30px padding; the paper above
    already provides both. Its wrapper is named after the class we pass in
    ("oa-doc" → "oa-doc-wrapper"), so target the direct child instead of guessing. */
