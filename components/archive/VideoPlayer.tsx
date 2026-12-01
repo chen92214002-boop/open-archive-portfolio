@@ -90,16 +90,17 @@ export default function VideoPlayer({ src, poster, defer = false, ...rest }: Pro
 
       const url = playlistOf(src);
 
-      // Safari reads the playlist natively; everything else needs the library.
-      if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = url;
-        return;
-      }
-
+      // MSE first, native second — not the other way round.
+      //
+      // `canPlayType('application/vnd.apple.mpegurl')` answers "maybe" in
+      // Chrome, so the obvious feature test sent Chrome down the native path,
+      // where it silently played nothing. hls.js knows whether it can actually
+      // drive the media element; when it cannot (iOS Safari without MSE) the
+      // browser really does read playlists on its own.
       const { default: HlsPlayer } = await import('hls.js');
       if (!alive) return;
       if (!HlsPlayer.isSupported()) {
-        video.src = src;
+        video.src = url;
         return;
       }
 
