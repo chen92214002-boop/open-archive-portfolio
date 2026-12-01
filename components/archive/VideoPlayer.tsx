@@ -29,19 +29,24 @@ type Props = React.VideoHTMLAttributes<HTMLVideoElement> & {
 // One probe per playlist, shared by every player on the page: the row of clips
 // on a page would otherwise each ask the same question.
 //
-// A status code alone is not enough — a dev server answers any unknown path
-// with index.html and a 200. Asking for the first bytes and looking for the
-// `#EXTM3U` header is the only answer that is true in both environments.
+// A HEAD check, not a ranged GET. Asking for the first 32 bytes looked tighter
+// but its 206 response was cached under the same URL, and the player's own XHR
+// then read those 32 bytes as the whole playlist and stalled.
+//
+// The test is "did an HTML page come back", because that is exactly what a
+// server says when the file is not there: the dev server falls back to
+// index.html with a 200, and a real 404 also arrives as HTML. A real playlist
+// answers with application/vnd.apple.mpegurl, or no type at all in dev.
 const playlists = new Map<string, Promise<boolean>>();
 function playlistExists(src: string) {
   const url = playlistOf(src);
   let known = playlists.get(url);
   if (!known) {
-    known = fetch(url, { headers: { Range: 'bytes=0-31' } })
-      .then(async (response) => {
-        if (!response.ok && response.status !== 206) return false;
-        const head = await response.text();
-        return head.trimStart().startsWith('#EXTM3U');
+    known = fetch(url, { method: 'HEAD' })
+      .then((response) => {
+        if (!response.ok) return false;
+        const type = (response.headers.get('content-type') ?? '').toLowerCase();
+        return !/text\/html|application\/xhtml/.test(type);
       })
       .catch(() => false);
     playlists.set(url, known);
