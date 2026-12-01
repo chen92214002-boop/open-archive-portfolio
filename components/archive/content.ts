@@ -39,7 +39,7 @@ export const templateProfile = {
   role: 'Independent creative',
   discipline: 'INDEPENDENT CREATIVE',
   disciplines: '\u00A0',
-  pageTitle: 'An Open Archive',
+  pageTitle: '陈家琪 · 作品集',
   website: 'https://example.com',
   location: '期望城市：深圳/广州',
   introduction: 'A space for ideas, observations, and work in progress.',
