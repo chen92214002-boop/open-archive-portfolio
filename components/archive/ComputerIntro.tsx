@@ -12,12 +12,8 @@ type ComputerIntroProps = {
 };
 
 export default function ComputerIntro({ onEnter, width: computerWidth, scale, loadingProgress, playVideo, reducedMotion }: ComputerIntroProps) {
-  const screenRef = useRef<HTMLButtonElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const rendererRef = useRef<ScreenVideoRenderer | null>(null);
-  const revealPointRef = useRef({ x: 0.5, y: 0.5 });
-  const screenRectRef = useRef<DOMRect | null>(null);
+  const screenRef = useRef<HTMLButtonElement>(null); const videoRef = useRef<HTMLVideoElement>(null); const canvasRef = useRef<HTMLCanvasElement>(null); const rendererRef = useRef<ScreenVideoRenderer | null>(null);
+  const revealPointRef = useRef({ x: 0.5, y: 0.5 }); const screenRectRef = useRef<DOMRect | null>(null);
   const hoverAllowedRef = useRef(false);
   const pointerInsideRef = useRef(false);
   const keyboardFocusRef = useRef(false);
@@ -35,9 +31,7 @@ export default function ComputerIntro({ onEnter, width: computerWidth, scale, lo
       revealPointRef.current.y,
       pointerInsideRef.current || keyboardFocusRef.current,
     );
-  };
-
-  const moveReveal = (event: PointerEvent<HTMLButtonElement>) => {
+  }; const moveReveal = (event: PointerEvent<HTMLButtonElement>) => {
     if (event.pointerType !== 'mouse' || !hoverAllowedRef.current) return;
     const rect = screenRectRef.current ?? event.currentTarget.getBoundingClientRect();
     screenRectRef.current = rect;
@@ -247,15 +241,15 @@ export default function ComputerIntro({ onEnter, width: computerWidth, scale, lo
             )}
             {/* One video texture; pointer changes only the lightweight shader uniforms. */}
             <canvas ref={canvasRef} className="archive-screen-renderer" width={900} height={600} aria-hidden="true" />
-            <span className="archive-screen-eyebrow">{templateProfile.brand} / SELECTED WORK</span>
+            <span className="archive-screen-eyebrow">{'\u00A0'}</span>
             <span className="archive-screen-title">
-              <span className="archive-screen-title-line">An open</span>
+              <span className="archive-screen-title-line">陈家琪</span>
               <span className="archive-screen-title-line">
-                <span className="archive-screen-archive">archive</span><span className="archive-screen-dot" aria-hidden="true">_</span>
+                <span className="archive-screen-archive">作品集</span><span className="archive-screen-dot" aria-hidden="true">_</span>
               </span>
             </span>
             <span className="archive-screen-entry">
-              <span className="archive-screen-scroll-hint">KEEP SCROLLING</span>
+              <span className="archive-screen-scroll-hint">{"请点击往下看"}</span>
               <span className="archive-screen-arrow" aria-hidden="true">
                 <svg viewBox="0 0 72 42" width="72" height="42" focusable="false">
                   <path d="M5 21h53M42 7l16 14-16 14" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />

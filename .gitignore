@@ -1,7 +1,12 @@
 node_modules/
 dist/
+dist.old.*/
 .vite/
 .DS_Store
 *.log
 .env
 .env.*
+.edit-backups/
+.edit-tmp/
+.asset-originals/
+.dev-server.log

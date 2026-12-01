@@ -21,10 +21,10 @@ export default function GalleryNotes({ layout }: { layout: GalleryNotesLayout })
     } as CSSProperties}>
       <div className="archive-gallery-note archive-gallery-note-left" style={rectStyle(layout.left)}>
         <span className="archive-gallery-note-label">{layout.level === 'minimal' ? '05' : 'ARCHIVE / 05'}</span>
-        <h2>{layout.level === 'minimal' ? 'Work.' : <>Selected<br /><em>work.</em></>}</h2>
+        <h2>{layout.level === 'minimal' ? 'Work.' : <>视觉<br /><em>呈现</em></>}</h2>
         {layout.level === 'full' && <div className="archive-gallery-note-copy">
-          <p>An open collection of images, observations, and ideas in progress. Each piece begins with something small: a shape, a feeling, or a passing thought.</p>
-          <p>Gathered here to be seen a little closer — and to make room for whatever comes next.</p>
+          <p>本板块收录8件商业级视觉作品，展现从“平面排版-动态包装-商业实拍”的完整视觉链路。</p>
+          <p>1、平面与图文：产出郁美净系列海报及2篇公众号长图排版，懂审美懂传播。<br />2、动态包装：独立制作3个AE动画成品。<br />3、商业实拍：L'UÔDAIS精油商业摄影6张，独立打通“布景-打光-拍摄-精修”全SOP，可高质高效完成品牌宣发物料。</p>
         </div>}
         {layout.level === 'compact' && <p className="archive-gallery-note-copy">Images and ideas,<br />always in progress.</p>}
         {layout.level === 'full' && <span className="archive-gallery-note-foot">LOOK A LITTLE CLOSER ↗</span>}

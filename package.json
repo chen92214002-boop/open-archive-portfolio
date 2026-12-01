@@ -20,18 +20,20 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
+    "@fontsource/inter": "5.2.8",
+    "docx-preview": "^0.4.1",
     "framer-motion": "12.34.0",
     "lucide-react": "0.563.0",
-    "@fontsource/inter": "5.2.8"
+    "pdfjs-dist": "^4.10.38",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
   },
   "devDependencies": {
-    "vite": "6.4.1",
-    "@vitejs/plugin-react": "5.1.4",
-    "typescript": "5.8.3",
+    "@types/node": "22.19.11",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "@types/node": "22.19.11"
+    "@vitejs/plugin-react": "5.1.4",
+    "typescript": "5.8.3",
+    "vite": "6.4.1"
   }
 }

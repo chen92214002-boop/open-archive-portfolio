@@ -147,29 +147,35 @@ body.archive-page-open { background: #f3f3f3; color: #171717; overflow: hidden; 
 .archive-gallery-counter { font: 400 11px/1 'Archive Mono', monospace; will-change: transform; }
 .archive-gallery-viewport { flex: 1; min-width: 0; min-height: 0; overflow: clip; transform-origin: center; will-change: transform; }
 .archive-gallery-track { display: flex; width: 100%; min-width: 0; height: 100%; will-change: transform; }
-.archive-gallery-slide { flex: 0 0 100%; width: 100%; min-width: 0; height: 100%; margin: 0; padding: 8px 18px 10px; display: flex; flex-direction: column; align-items: center; }
+.archive-gallery-slide { position: relative; flex: 0 0 100%; width: 100%; min-width: 0; height: 100%; margin: 0; padding: 8px 18px 10px; display: flex; flex-direction: column; align-items: center; }
 .archive-gallery-art-area { flex: 1; min-width: 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; container-type: size; }
 .archive-gallery-art { flex: 0 0 auto; min-width: 0; min-height: 0; width: auto; max-width: 100%; height: min(100cqh, calc(100cqw / var(--gallery-max-ratio))); border: 0; padding: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: zoom-in !important; }
-.archive-gallery-art img { display: block; width: 100%; max-width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+/* `contain` keeps every source — however large or oddly shaped — fully visible. */
+.archive-gallery-art img,
+.archive-gallery-art video { display: block; width: 100%; max-width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+.archive-gallery-art video { background: #111; }
 .archive-gallery-caption { flex: 0 0 44px; height: 44px; padding-top: 11px; text-align: center; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 15px; }
-.archive-gallery-title { font-size: 13px; font-weight: 600; }
-.archive-gallery-description { font-size: 10px; }
+.archive-gallery-title { font-size: 13px; font-weight: 600; white-space: pre-line; }
+.archive-gallery-description { font-size: 10px; white-space: pre-line; }
 .archive-gallery-controls { flex-shrink: 0; min-width: 0; display: flex; align-items: center; gap: 10px; padding-top: 7px; }
 .archive-gallery-prev, .archive-gallery-next { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; }
 .archive-gallery-controls button:disabled { opacity: .25; cursor: default; }
 .archive-gallery-scroll-hint { font-size: 9px; margin-left: 6px; }
 .archive-gallery-other-works { margin-left: auto; display: flex; align-items: center; gap: 7px; font-size: 11px; }
-.archive-archive-dialog { position: fixed; left: calc(var(--viewport-left, 0px) + var(--viewport-width, 100vw) / 2); top: calc(var(--viewport-top, 0px) + var(--viewport-height, 100dvh) / 2); right: auto; bottom: auto; transform: translate(-50%, -50%); border: 0; padding: 0; width: min(760px, calc(var(--viewport-width, 100vw) - 40px)); max-height: calc(var(--viewport-height, 100dvh) * .87); margin: 0; overflow-y: auto; background: var(--paper); color: var(--ink); box-shadow: 8px 10px 0 #171717; }
-.archive-archive-dialog::backdrop { background: #171717ad; }
+.archive-dialog-root { position: fixed; inset: 0; z-index: 800; display: flex; align-items: center; justify-content: center; padding: 20px 0; background: #171717ad; }
+.archive-archive-dialog { position: relative; border: 0; padding: 0; width: min(760px, calc(var(--viewport-width, 100vw) - 40px)); max-height: calc(var(--viewport-height, 100dvh) * .87); margin: 0; overflow-y: auto; background: var(--paper); color: var(--ink); box-shadow: 8px 10px 0 #171717; }
 .archive-detail-paper { position: relative; padding: 58px 54px 42px; background: var(--paper); color: var(--ink); font-family: 'Inter', 'PingFang SC', sans-serif; }
 .archive-detail-paper::before { content: ''; position: absolute; top: 15px; left: calc(50% - 44px); width: 88px; height: 20px; background: var(--ink); transform: rotate(-4deg); }
 .archive-detail-close { position: absolute; top: 15px; right: 17px; display: grid; place-items: center; width: 38px; height: 38px; border: 0; background: #e0e0e0; color: var(--ink); }
-.archive-detail-paper h2 { font-family: 'Archive Space', 'PingFang SC', sans-serif; font-size: 36px; font-weight: 700; line-height: 1.3; letter-spacing: -1px; margin-bottom: 24px; }
-.archive-detail-intro { font-size: 14px; line-height: 1.9; margin-bottom: 20px !important; }
+.archive-detail-paper h2 { font-family: 'Archive Space', 'PingFang SC', sans-serif; font-size: 36px; font-weight: 700; line-height: 1.3; letter-spacing: -1px; margin-bottom: 24px; white-space: pre-line; }
+.archive-detail-intro { font-size: 14px; line-height: 1.9; margin-bottom: 20px !important; white-space: pre-line; }
 .archive-detail-reason { display: flex; align-items: flex-start; gap: 22px; padding: 24px 0; border-top: 1px solid #17171725; }
 .archive-detail-reason > span { padding-top: 2px; font: 700 18px/1.5 'Archive Space', sans-serif; color: #171717; }
-.archive-detail-reason h3 { font-size: 17px; font-weight: 650; line-height: 1.6; }
-.archive-detail-reason p { font-size: 14px; line-height: 1.95; color: #444444; margin-top: 12px; }
+/* The copy column owns the media slot under it, so it must be allowed to shrink
+   instead of pushing the figure past the paper edge. */
+.archive-detail-reason > div { flex: 1 1 auto; min-width: 0; }
+.archive-detail-reason h3 { font-size: 17px; font-weight: 650; line-height: 1.6; white-space: pre-line; }
+.archive-detail-reason p { font-size: 14px; line-height: 1.95; color: #444444; margin-top: 12px; white-space: pre-line; }
 .archive-detail-reason .archive-poem { font-family: Georgia, 'Times New Roman', serif; font-size: 22px; line-height: 1.65; white-space: pre-line; color: var(--ink); }
 .archive-poem-credit { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font: 400 10px/1.6 'Archive Mono', monospace; color: #555 !important; text-decoration: underline !important; text-underline-offset: 4px; }
 .archive-detail-contact { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; border-bottom: 2px solid var(--ink); font-size: 15px; margin-top: 12px; overflow-wrap: anywhere; gap: 15px; }
@@ -177,10 +183,172 @@ body.archive-page-open { background: #f3f3f3; color: #171717; overflow: hidden; 
 .archive-detail-works img { width: 100%; height: 180px; object-fit: contain; background: #f5f5f5; }
 .archive-detail-work-button { display: block; border: 0; padding: 0; background: #f5f5f5; width: 100%; }
 .archive-detail-works h3 { margin-top: 13px; font-size: 15px; font-weight: 600; }
-.archive-detail-works p { margin-top: 9px; font-size: 13px; line-height: 1.8; color: #444444; }
-.archive-detail-fragment-images { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; margin-top: 24px; }
-.archive-detail-fragment-image { display: block; width: 100%; min-width: 0; border: 0; padding: 0; background: none; cursor: zoom-in !important; }
-.archive-detail-fragment-image img { display: block; width: 100%; height: auto; }
+.archive-detail-works p { margin-top: 9px; font-size: 13px; line-height: 1.8; color: #444444; white-space: pre-line; }
+/* 02 page: a vertical stack of "one note + one piece of media" blocks. */
+.archive-detail-story { display: flex; align-items: flex-start; gap: 22px; padding: 26px 0; border-top: 1px solid #17171725; }
+.archive-detail-story:first-child { border-top: 0; padding-top: 6px; }
+.archive-detail-story-index { padding-top: 2px; font: 700 18px/1.5 'Archive Space', sans-serif; color: #171717; }
+.archive-detail-story-main { flex: 1 1 auto; min-width: 0; }
+/* A title typed over two lines is stored with a "\n" in content.ts. Without
+   pre-line the browser folds that break into a space, so the saved page wraps
+   wherever it happens to fit instead of where the writer pressed Enter. */
+.archive-detail-story h3 { font-size: 17px; font-weight: 650; line-height: 1.6; white-space: pre-line; }
+.archive-detail-story p { margin-top: 12px; font-size: 14px; line-height: 1.95; color: #444444; white-space: pre-line; }
+/* The media sits centred under its note, sized to its own aspect so a tall
+   poster never dwarfs a wide one. */
+.archive-detail-fragment-media { display: flex; justify-content: center; margin: 22px 0 0; }
+.archive-detail-fragment-media img,
+.archive-detail-fragment-media video { display: block; width: auto; height: auto; max-width: 100%; max-height: 66vh; border: 1px solid #17171726; background: #f5f5f5; box-shadow: 5px 6px 0 #1717171a; object-fit: contain; }
+.archive-detail-fragment-media video { background: #111; }
+/* A clip in the page is a muted looping preview. Clicking it hands over to the
+   real player (full length, with sound), so the frame itself is the button and
+   the little badge is the hint — never a visible caption. */
+.archive-detail-clip { position: relative; display: block; padding: 0; border: 0; background: none; line-height: 0; cursor: zoom-in; }
+.archive-detail-clip-badge { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border: 1px solid #ffffff3d; background: #0c0c0cc7; color: #fff; font: 500 11px/1 'Inter', 'PingFang SC', sans-serif; letter-spacing: .04em; opacity: .82; transition: opacity .16s ease; pointer-events: none; }
+.archive-detail-clip:hover .archive-detail-clip-badge { opacity: 1; }
+body[data-oa-editing] .archive-detail-clip-badge { display: none; }
+/* An empty media slot is an authoring affordance, not content: a 190px dashed
+   box in the middle of a finished paragraph reads as a hole. Same rule as the
+   empty picture row — only the editor shows it. */
+.archive-detail-media-empty { display: none; place-items: center; gap: 7px; width: min(420px, 100%); min-height: 190px; padding: 26px; border: 1px dashed #17171759; background: #f7f6f1; color: #5c5c5c; font: 400 13px/1.6 'Inter', 'PingFang SC', sans-serif; cursor: pointer; }
+body[data-oa-editing] .archive-detail-media-empty { display: grid; }
+.archive-detail-media-empty:hover { border-color: #171717; background: #f2f0e9; color: #171717; }
+.archive-detail-media-empty small { font-size: 11px; color: #8a8a8a; }
+/* Second slot under a paragraph: the document that goes with it. Centred on the
+   same axis as the media above, so the column reads as one stack. */
+/* Two document rows under one paragraph, stacked and centred on the same axis
+   as the media slot above them. */
+.archive-detail-files { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 10px; }
+.archive-detail-files > .archive-detail-file,
+.archive-detail-files > .archive-detail-file-empty { margin-top: 0; }
+/* A filled row lives in a cell so the edit-mode × can float over its corner —
+   a button cannot nest inside the link a reader clicks to open the file. */
+.archive-file-cell { position: relative; display: block; width: min(420px, 100%); margin: 10px auto 0; }
+.archive-detail-files > .archive-file-cell { margin-top: 0; }
+.archive-file-cell .archive-detail-file { width: 100%; margin: 0; }
+.archive-detail-file-remove { position: absolute; top: -8px; right: -8px; display: none; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid #171717; background: #fff; color: #171717; font: 400 13px/1 'Inter', sans-serif; cursor: pointer; }
+body[data-oa-editing] .archive-detail-file-remove { display: grid; }
+.archive-detail-file-remove:hover { background: #171717; color: #fff; }
+/* Swapping a file is its own small control: the row itself always opens the
+   document, in edit mode too, so a click meant for reading never replaces it. */
+.archive-detail-file-replace { position: absolute; top: -8px; right: 16px; display: none; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid #171717; background: #fff; color: #171717; font: 400 12px/1 'Inter', sans-serif; cursor: pointer; }
+body[data-oa-editing] .archive-detail-file-replace { display: grid; }
+.archive-detail-file-replace:hover { background: #171717; color: #fff; }
+.archive-detail-file-empty { display: none; align-items: baseline; gap: 10px; width: min(420px, 100%); margin: 10px auto 0; padding: 12px 16px; border: 1px dashed #17171759; background: #f7f6f1; color: #5c5c5c; font: 400 13px/1.6 'Inter', 'PingFang SC', sans-serif; text-align: left; cursor: pointer; }
+/* Same rule as the other empty slots: an authoring affordance, hidden from readers. */
+body[data-oa-editing] .archive-detail-file-empty { display: flex; }
+.archive-detail-file-empty:hover { border-color: #171717; background: #f2f0e9; color: #171717; }
+.archive-detail-file-empty small { margin-left: auto; font-size: 11px; color: #8a8a8a; }
+.archive-detail-file { display: flex; align-items: center; gap: 10px; width: min(420px, 100%); margin: 10px auto 0; padding: 10px 14px; border: 1px solid #171717; background: #fff; color: #171717; font: 400 13px/1.5 'Inter', 'PingFang SC', sans-serif; text-decoration: none; box-shadow: 3px 3px 0 #1717171a; }
+.archive-detail-file:hover { background: #171717; color: #fff; }
+/* A Word file is a button, not a link: it opens in place instead of navigating. */
+button.archive-detail-file { text-align: left; cursor: pointer; }
+.archive-detail-file-mark { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid currentColor; font-size: 11px; line-height: 1; }
+.archive-detail-file-name { overflow-wrap: anywhere; }
+.archive-detail-file small { margin-left: auto; font-size: 11px; opacity: .6; white-space: nowrap; }
+/* The picture row under a paragraph: stills a reader can open full size. The
+   empty slot is a tool, not content — a visitor reading the page has no use for
+   a dashed "＋ 插入图片" box, so it only appears once editing is on. */
+.archive-detail-picture-empty { display: none; align-items: baseline; gap: 10px; width: min(420px, 100%); margin: 10px auto 0; padding: 12px 16px; border: 1px dashed #17171759; background: #f7f6f1; color: #5c5c5c; font: 400 13px/1.6 'Inter', 'PingFang SC', sans-serif; text-align: left; cursor: pointer; }
+body[data-oa-editing] .archive-detail-picture-empty { display: flex; }
+.archive-detail-picture-empty:hover { border-color: #171717; background: #f2f0e9; color: #171717; }
+.archive-detail-picture-empty small { margin-left: auto; font-size: 11px; color: #8a8a8a; }
+.archive-detail-pictures { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; width: min(420px, 100%); margin: 10px auto 0; }
+.archive-detail-picture-cell { position: relative; display: flex; flex: 1 1 104px; max-width: 148px; }
+.archive-detail-picture { flex: 1 1 auto; aspect-ratio: 4 / 3; padding: 0; overflow: hidden; border: 1px solid #17171733; background: #f5f5f5; cursor: zoom-in; }
+.archive-detail-picture:hover { border-color: #171717; }
+.archive-detail-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.archive-detail-picture-remove { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 1px solid #171717; background: #fff; color: #171717; font: 400 13px/1 'Inter', sans-serif; cursor: pointer; opacity: 0; pointer-events: none; }
+body[data-oa-editing] .archive-detail-picture-remove { opacity: 1; pointer-events: auto; }
+.archive-detail-picture-remove:hover { background: #171717; color: #fff; }
+.archive-detail-picture-add { display: none; flex: 0 0 64px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; border: 1px dashed #17171759; background: #f7f6f1; color: #5c5c5c; font: 400 10px/1 'Inter', 'PingFang SC', sans-serif; cursor: pointer; }
+body[data-oa-editing] .archive-detail-picture-add { display: flex; }
+.archive-detail-picture-add:hover { border-color: #171717; background: #f2f0e9; color: #171717; }
+/* Original proportions, never cropped: the pages that offer this row hold
+   character sheets, wide storyboard grids and QR codes side by side, and a
+   screenshot of a build step is worthless once its edges are cut off. */
+.archive-detail-pictures.is-contain { width: min(640px, 100%); gap: 10px; align-items: center; justify-content: center; }
+.archive-detail-pictures.is-contain .archive-detail-picture-cell { flex: 0 1 auto; max-width: 100%; }
+.archive-detail-pictures.is-contain .archive-detail-picture { flex: 0 0 auto; display: block; max-width: 100%; aspect-ratio: auto; }
+.archive-detail-pictures.is-contain .archive-detail-picture img { width: auto; height: auto; max-width: 100%; max-height: 360px; object-fit: contain; }
+/* A clip in the row shows its first frame, not a black box: muted + inline so
+   mobile never hijacks it, and the play pip tells the reader it is not a still. */
+.archive-detail-picture video { display: block; width: 100%; height: 100%; object-fit: cover; background: #111; pointer-events: none; }
+/* A 4:3 tile would crop a 16:9 clip down to its middle third, so clips get a
+   tile that follows the clip: the video's own proportions decide the box, with
+   a height cap so a portrait cut-down does not tower over the stills. */
+.archive-detail-picture-cell.is-clip { flex: 0 1 auto; max-width: 220px; }
+.archive-detail-picture-cell.is-clip .archive-detail-picture { display: flex; align-items: center; justify-content: center; aspect-ratio: auto; min-height: 100px; background: #111; }
+.archive-detail-picture-cell.is-clip .archive-detail-picture video { width: auto; height: auto; max-width: 220px; max-height: 200px; object-fit: contain; }
+.archive-detail-pictures.is-contain .archive-detail-picture video { width: auto; height: auto; max-width: 100%; max-height: 360px; object-fit: contain; }
+.archive-detail-picture-play { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #0c0c0ccc; color: #fff; font: 400 9px/1 'Inter', sans-serif; padding-left: 2px; pointer-events: none; }
+.archive-detail-picture-cell.is-clip .archive-detail-picture { cursor: pointer; }
+.archive-detail-picture-empty.is-contain { width: min(640px, 100%); }
+/* Enlarged still: dark stage, click anywhere to go back to the paragraph. Above
+   the dev editor on purpose — reading a picture should not fight its toolbars. */
+.archive-shot { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 48px; background: #0c0c0ce0; cursor: zoom-out; }
+.archive-shot-image { max-width: 100%; max-height: 100%; object-fit: contain; background: #111; border: 1px solid #ffffff2e; cursor: default; }
+.archive-shot-video { max-width: 100%; max-height: 100%; background: #000; border: 1px solid #ffffff2e; cursor: default; }
+.archive-shot-close { position: absolute; top: 20px; right: 22px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid #ffffff66; background: transparent; color: #fff; cursor: pointer; }
+.archive-shot-close:hover { background: #ffffff24; }
+.archive-shot-nav { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #ffffff66; background: transparent; color: #fff; cursor: pointer; }
+.archive-shot-nav:hover { background: #ffffff24; }
+.archive-shot-nav.is-prev { left: 22px; }
+.archive-shot-nav.is-next { right: 22px; }
+.archive-shot-count { position: absolute; right: 24px; bottom: 18px; margin: 0; color: #ffffffbf; font: 400 12px/1 'Inter', 'PingFang SC', sans-serif; letter-spacing: .06em; }
+/* The clip player: a dark stage with the browser's own controls, so the
+   progress bar, volume and fullscreen all behave like they do anywhere else. */
+.archive-clip { position: fixed; inset: 0; z-index: 10002; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 66px 46px 34px; background: #050505f7; cursor: zoom-out; }
+.archive-clip-bar { position: absolute; top: 16px; left: 22px; right: 22px; display: flex; align-items: center; justify-content: space-between; gap: 18px; cursor: default; }
+.archive-clip-name { overflow: hidden; color: #ffffffcc; font: 400 13px/1.5 'Inter', 'PingFang SC', sans-serif; letter-spacing: .02em; text-overflow: ellipsis; white-space: nowrap; }
+.archive-clip-close { flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid #ffffff5c; background: transparent; color: #fff; cursor: pointer; }
+.archive-clip-close:hover { background: #ffffff22; }
+.archive-clip-video { max-width: min(1280px, 100%); max-height: calc(100vh - 164px); background: #000; border: 1px solid #ffffff26; cursor: default; }
+.archive-clip-tip { margin: 0; color: #ffffff8c; font: 400 11.5px/1.6 'Inter', 'PingFang SC', sans-serif; letter-spacing: .05em; text-align: center; }
+/* Word documents read in place. A browser cannot render .docx on its own, so
+   the page parses it and lays the paper out here: same dark stage as the still
+   viewer, but printable white sheets instead of a download prompt. */
+.archive-doc { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; background: #0c0c0ce8; }
+.archive-doc-bar { display: flex; align-items: center; gap: 12px; padding: 11px 18px; border-bottom: 1px solid #ffffff26; color: #fff; }
+.archive-doc-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 13px/1.4 'Inter', 'PingFang SC', sans-serif; letter-spacing: .02em; }
+.archive-doc-action { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-left: auto; padding: 7px 12px; border: 1px solid #ffffff3d; background: transparent; color: #fff; font: 400 12px/1 'Inter', 'PingFang SC', sans-serif; text-decoration: none; cursor: pointer; }
+.archive-doc-action:hover { border-color: #fff; background: #ffffff1f; }
+.archive-doc-action.is-close { margin-left: 0; padding: 7px 9px; }
+.archive-doc-stage { flex: 1; min-height: 0; overflow: auto; padding: 22px 16px 60px; scrollbar-width: thin; scrollbar-color: #ffffff4d transparent; }
+.archive-doc-stage::-webkit-scrollbar { width: 10px; }
+.archive-doc-stage::-webkit-scrollbar-track { background: transparent; }
+.archive-doc-stage::-webkit-scrollbar-thumb { background: #ffffff40; }
+.archive-doc-stage::-webkit-scrollbar-thumb:hover { background: #ffffff66; }
+.archive-doc-paper { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; background: #fff; box-shadow: 0 16px 50px #00000059; }
+.archive-doc-tip { display: grid; place-content: center; gap: 10px; min-width: min(420px, 82vw); min-height: 44vh; margin: 0; padding: 40px 24px; color: #5c5c5c; font: 400 13px/1.7 'Inter', 'PingFang SC', sans-serif; text-align: center; }
+
+/* PDF reader: pages are canvases painted by pdf.js, so nothing depends on the
+   host having a PDF plug-in — a plain <iframe> would be blank wherever the
+   preview sandbox drops it. */
+.archive-pdf-count { flex: none; color: #ffffffa6; font: 400 12px/1 'Inter', 'PingFang SC', sans-serif; letter-spacing: .04em; }
+.archive-pdf-zoom { display: flex; gap: 6px; margin-left: auto; }
+.archive-pdf-zoom .archive-doc-action { padding: 7px 9px; }
+.archive-pdf-zoom + .archive-doc-action { margin-left: 10px; }
+/* No max-width here: the zoom buttons set the width inline, and a 100% cap
+   would silently cancel anything above 100%. The stage scrolls sideways. */
+.archive-pdf-pages { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; max-width: none; margin: 0 auto; }
+.archive-pdf-page { width: 100%; max-width: 100%; background: #fff; box-shadow: 0 16px 50px #00000059; }
+.archive-pdf-page canvas { display: block; width: 100%; height: auto; }
+.archive-doc-tip.is-error { color: #8f2f2f; }
+.archive-doc-tip a { color: inherit; text-decoration: underline; }
+/* The library ships its own grey page frame and 30px padding; the paper above
+   already provides both. Its wrapper is named after the class we pass in
+   ("oa-doc" → "oa-doc-wrapper"), so target the direct child instead of guessing. */
+.archive-doc-body > div { width: fit-content; margin: 0 auto; padding: 0 !important; background: transparent !important; }
+.archive-doc-body section { margin: 0 auto !important; background: #fff !important; box-shadow: none !important; }
+.archive-doc-body section:not(:last-child) { margin-bottom: 14px !important; }
+/* A phone cannot fit a 21cm page. Scale the whole sheet down rather than
+   letting the reader pan sideways through a script. */
+@media (max-width: 780px) {
+  .archive-doc-stage { padding: 12px 8px 40px; scrollbar-width: none; }
+  .archive-doc-stage::-webkit-scrollbar { display: none; }
+  .archive-doc-paper { zoom: 0.46; }
+}
 .archive-detail-other-works { display: inline-flex; gap: 8px; align-items: center; margin-top: 27px; font-size: 13px; }
 .archive-image-dialog { width: min(720px, calc(var(--viewport-width, 100vw) - 48px)); height: min(680px, calc(var(--viewport-height, 100dvh) * .8)); max-height: calc(var(--viewport-height, 100dvh) - 40px); overflow: hidden; background: #fff; }
 .archive-image-dialog .archive-detail-paper { display: flex; flex-direction: column; height: 100%; min-width: 0; min-height: 0; background: #fff; padding: 24px 28px 20px; }
@@ -188,8 +356,32 @@ body.archive-page-open { background: #f3f3f3; color: #171717; overflow: hidden; 
 .archive-image-dialog .archive-detail-close { top: 18px; right: 18px; width: 32px; height: 32px; }
 .archive-image-dialog .archive-detail-paper::before { display: none; }
 .archive-lightbox { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; min-height: 0; gap: 12px; margin: 0; }
-.archive-lightbox-image { display: flex; flex: 1 1 0; align-items: center; justify-content: center; width: 100%; min-width: 0; min-height: 0; }
-.archive-lightbox-image img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+.archive-lightbox-image { position: relative; display: flex; flex: 1 1 0; align-items: center; justify-content: center; width: 100%; min-width: 0; min-height: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.archive-lightbox-image.is-zoomed { cursor: grab; }
+.archive-lightbox-image.is-zoomed img { cursor: inherit; }
+body[data-oa-pan] .archive-lightbox-image.is-zoomed { cursor: grabbing; }
+body[data-oa-pan] .archive-lightbox-image.is-zoomed img { cursor: grabbing; }
+.archive-lightbox-zoomable { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transform-origin: center center; will-change: transform; }
+.archive-lightbox-zoom { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; align-items: center; gap: 2px; padding: 3px 8px; background: rgba(255, 255, 255, 0.92); border: 1px solid #dddddd; border-radius: 6px; font: 400 11px/1.6 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #171717; }
+.archive-lightbox-zoom button { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; background: none; border: 0; border-radius: 4px; color: #171717; cursor: pointer; }
+.archive-lightbox-zoom button:hover:not(:disabled) { background: #f0f0f0; }
+.archive-lightbox-zoom button:disabled { opacity: .3; cursor: default; }
+/* Direction pad: nudge the enlarged artwork up / down / left / right.
+   Sits on the left edge, clear of the zoom toolbar and a video's own
+   control bar, and only appears once the view is actually zoomed. */
+.archive-lightbox-pan { position: absolute; left: 10px; top: 50%; z-index: 6; display: grid; grid-template-columns: repeat(3, 26px); grid-template-rows: repeat(3, 26px); gap: 2px; padding: 4px; background: rgba(255, 255, 255, 0.92); border: 1px solid #dddddd; border-radius: 6px; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+.archive-lightbox-image.is-zoomed .archive-lightbox-pan { opacity: 1; pointer-events: auto; }
+.archive-lightbox-pan button { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; background: none; border: 0; border-radius: 4px; color: #171717; cursor: pointer; }
+.archive-lightbox-pan button:hover:not(:disabled) { background: #f0f0f0; }
+.archive-lightbox-pan button:disabled { opacity: .3; cursor: default; }
+.archive-lightbox-pan .is-up { grid-area: 1 / 2; }
+.archive-lightbox-pan .is-left { grid-area: 2 / 1; }
+.archive-lightbox-pan .is-right { grid-area: 2 / 3; }
+.archive-lightbox-pan .is-down { grid-area: 3 / 2; }
+.archive-lightbox-notes { position: absolute; inset: 0; pointer-events: none; }
+.archive-lightbox-note { position: absolute; transform: translate(-50%, -50%); max-width: 70%; padding: 7px 12px; background: rgba(255, 255, 255, 0.9); border-radius: 3px; color: #171717; font: 400 14px/1.7 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16); pointer-events: auto; }
+.archive-lightbox-image img,
+.archive-lightbox-image video { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; -webkit-user-drag: none; }
 .archive-lightbox figcaption { flex: 0 0 auto; margin: 0; font-size: 12px; line-height: 1.5; text-align: center; overflow-wrap: anywhere; color: #555555; }
 .archive-lightbox-actions { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 15px; margin-top: 14px; font-size: 12px; line-height: 20px; }
 .archive-lightbox-actions button { display: flex; gap: 6px; align-items: center; min-height: 36px; background: none; border: 0; padding: 8px 0; color: var(--ink); }
@@ -197,19 +389,53 @@ body.archive-page-open { background: #f3f3f3; color: #171717; overflow: hidden; 
 .archive-resume-dialog { width: min(850px, calc(var(--viewport-width, 100vw) - 40px)); background: #fff; }
 .archive-resume-dialog .archive-detail-paper { background: #fff; padding: 58px 62px 50px; }
 .archive-resume-dialog .archive-detail-paper::before { display: none; }
-.archive-resume-details-header { border-bottom: 2px solid var(--ink); padding-bottom: 22px; }
+.archive-resume-details-header { border-bottom: 2px solid var(--ink); padding-bottom: 22px; display: flex; justify-content: space-between; align-items: flex-start; gap: 28px; }
+.archive-resume-details-intro { min-width: 0; }
+.archive-resume-portrait { flex: none; width: 110px; height: auto; object-fit: cover; border: 2px solid var(--ink); }
 .archive-detail-paper .archive-resume-details-name { font-size: 34px; margin-bottom: 12px; }
 .archive-resume-subline { font-size: 14px; line-height: 1.8; }
 .archive-resume-contact { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 13px; font-size: 11px; line-height: 1.7; }
 .archive-resume-contact a { text-decoration: underline; text-underline-offset: 3px; }
 .archive-resume-section { margin-top: 28px; }
+/* The stills row at the foot of the resume carries no heading, so an empty one
+   would be nothing but a 28px gap. Reading mode drops it; edit mode keeps it
+   reachable so pictures can still be added. */
+.archive-resume-section.is-pictures { display: none; }
+.archive-resume-section.is-pictures[data-filled] { display: block; }
+body[data-oa-editing] .archive-resume-section.is-pictures { display: block; }
+/* The document row above the stills behaves the same way: invisible until it
+   holds a file, and only inviting one while editing. */
+.archive-resume-section.is-files { display: none; }
+.archive-resume-section.is-files[data-filled] { display: block; }
+body[data-oa-editing] .archive-resume-section.is-files { display: block; }
+/* Full width of the copy and flush left, unlike the centred pill a paragraph
+   uses — nothing else on the resume is centred. */
+.archive-resume-section.is-files .archive-detail-file,
+.archive-resume-section.is-files .archive-detail-file-empty { width: 100%; margin: 4px 0 0; }
+.archive-resume-section.is-files .archive-file-cell { width: 100%; margin: 4px 0 0; }
+/* Certificates and set photos want to sit in one strip, not stack into two
+   full-width columns — a lower cap keeps several on the same line. */
+.archive-resume-section.is-pictures .archive-detail-pictures.is-contain {
+  width: 100%;
+  gap: 10px;
+  margin-top: 4px;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+.archive-resume-section.is-pictures .archive-detail-pictures.is-contain .archive-detail-picture img { max-height: 180px; }
 .archive-resume-section h3 { border-left: 4px solid var(--ink); padding-left: 11px; font-size: 17px; font-weight: 700; margin-bottom: 12px; }
 .archive-resume-section h4 { font-size: 14px; line-height: 1.8; margin: 0 0 8px; font-weight: 650; }
-.archive-resume-section p, .archive-resume-bullets { font-size: 13px; line-height: 1.9; color: #444444; }
+/* Resume copy is stored as one string per block, so the line breaks the user
+   typed live in that string as "\n". Without this, HTML folds them into spaces
+   and a five-line list saves as one run-on paragraph. */
+.archive-resume-section p, .archive-resume-bullets { font-size: 13px; line-height: 1.9; color: #444444; white-space: pre-line; }
+/* Partial emphasis: `**…**` in the stored string renders as <strong>. Pin the
+   weight so a paragraph set to 300/400 never renders it thin. */
+.archive-resume-section strong, .archive-detail-reason strong, .archive-resume-bullets strong { font-weight: 700; }
 .archive-resume-entry-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
 .archive-resume-entry-date { flex-shrink: 0; font: 400 11px/1.5 'Archive Mono', monospace; }
 .archive-resume-bullets { margin: 8px 0 0; padding-left: 18px; }
-.archive-resume-bullets li { padding-left: 3px; margin-top: 7px; }
+.archive-resume-bullets li { padding-left: 3px; margin-top: 7px; white-space: pre-line; }
 .archive-resume-stat-row { display: flex; flex-wrap: wrap; gap: 16px 32px; margin: 18px 0; }
 .archive-resume-stat { display: flex; align-items: baseline; gap: 9px; }
 .archive-resume-stat strong { font: 700 30px/1.1 'Archive Space', sans-serif; letter-spacing: -1px; }
@@ -249,7 +475,10 @@ body.archive-page-open { background: #f3f3f3; color: #171717; overflow: hidden; 
   .archive-detail-reason p { font-size: 14px; }
   .archive-detail-contact { font-size: 12px; }
   .archive-detail-works { gap: 19px 14px; }
-  .archive-detail-fragment-images { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .archive-detail-story { gap: 15px; padding: 22px 0; }
+  .archive-detail-story h3 { font-size: 16px; }
+  .archive-detail-fragment-media img,
+  .archive-detail-fragment-media video { max-height: 58vh; }
   .archive-image-dialog { width: calc(var(--viewport-width, 100vw) - 32px); height: min(680px, calc(var(--viewport-height, 100dvh) * .82)); }
   .archive-image-dialog .archive-detail-paper { padding: 20px 18px 16px; }
   .archive-image-dialog .archive-detail-paper h2 { font-size: 22px; margin-bottom: 12px; }
@@ -259,6 +488,8 @@ body.archive-page-open { background: #f3f3f3; color: #171717; overflow: hidden; 
   .archive-resume-dialog .archive-detail-paper { padding: 56px 25px 30px; }
   .archive-detail-paper .archive-resume-details-name { font-size: 28px; }
   .archive-resume-subline { font-size: 12px; }
+  .archive-resume-details-header { gap: 16px; }
+  .archive-resume-portrait { width: 82px; }
   .archive-resume-entry-heading { flex-wrap: wrap; gap: 0 12px; }
   .archive-resume-stat-row { gap: 18px; }
   .archive-resume-stat strong { font-size: 25px; }
@@ -274,7 +505,8 @@ body.archive-page-open { background: #f3f3f3; color: #171717; overflow: hidden; 
 .archive-scroll-gallery[data-ribbon="true"] .archive-gallery-track { align-items: center; gap: 16px; }
 .archive-scroll-gallery[data-ribbon="true"] .archive-gallery-slide { position: relative; flex: 0 0 auto; padding: 0; justify-content: center; }
 .archive-scroll-gallery[data-ribbon="true"] .archive-gallery-art { flex: 0 0 auto; height: var(--gallery-image-height); container-type: normal; }
-.archive-scroll-gallery[data-ribbon="true"] .archive-gallery-art img { width: 100%; max-width: none; height: var(--gallery-image-height); }
+.archive-scroll-gallery[data-ribbon="true"] .archive-gallery-art img,
+.archive-scroll-gallery[data-ribbon="true"] .archive-gallery-art video { width: 100%; max-width: none; height: var(--gallery-image-height); }
 .archive-scroll-gallery[data-ribbon="true"] .archive-gallery-caption { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .archive-gallery-current-caption { flex: 0 0 52px; height: 52px; padding-top: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-align: center; will-change: transform; }
 .archive-page[data-short="true"] .archive-scroll-gallery { padding-top: 8px; padding-bottom: 8px; }
