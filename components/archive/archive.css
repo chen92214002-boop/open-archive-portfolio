@@ -175,6 +175,15 @@ body.archive-page-open { background: #f3f3f3; color: #171717; overflow: hidden; 
    instead of pushing the figure past the paper edge. */
 .archive-detail-reason > div { flex: 1 1 auto; min-width: 0; }
 .archive-detail-reason h3 { font-size: 17px; font-weight: 650; line-height: 1.6; white-space: pre-line; }
+/* When the project ran. A boxed label keeps it reading as a fact about the
+   project rather than the first sentence of the copy below it. The selector
+   carries both the paragraph and the class because `.archive-detail-reason p`
+   would otherwise win on specificity and pull it back to body size. */
+.archive-detail-reason p.archive-detail-period { margin-top: 9px; font: 400 13px/1.75 'Archive Mono', monospace; letter-spacing: .02em; color: #3f3f3f; }
+/* Inline rather than a flex row: the label keeps its box, and the date either
+   sits beside it or drops to the next line whole, never split mid-range. */
+.archive-detail-reason p.archive-detail-period::before { content: '制作周期'; display: inline-block; margin-right: 9px; padding: 2px 7px; border: 1px solid #17171730; border-radius: 2px; font-size: 10px; letter-spacing: .12em; color: #6a6a6a; vertical-align: 1px; }
+.archive-detail-reason p.archive-detail-period > span { white-space: nowrap; }
 .archive-detail-reason p { font-size: 14px; line-height: 1.95; color: #444444; margin-top: 12px; white-space: pre-line; }
 .archive-detail-reason .archive-poem { font-family: Georgia, 'Times New Roman', serif; font-size: 22px; line-height: 1.65; white-space: pre-line; color: var(--ink); }
 .archive-poem-credit { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font: 400 10px/1.6 'Archive Mono', monospace; color: #555 !important; text-decoration: underline !important; text-underline-offset: 4px; }
@@ -481,6 +490,10 @@ body[data-oa-editing] .archive-resume-section.is-files { display: block; }
   .archive-detail-paper { padding: 56px 25px 28px; }
   .archive-detail-paper h2 { font-size: 28px; }
   .archive-detail-reason { gap: 15px; padding: 20px 0; }
+  /* The date is nearly a full line wide on a phone; tighten it so the label
+     keeps its place beside it instead of sitting alone above. */
+  .archive-detail-reason p.archive-detail-period { font-size: 12px; }
+  .archive-detail-reason p.archive-detail-period::before { margin-right: 7px; padding: 1px 5px; font-size: 9px; letter-spacing: .08em; }
   .archive-detail-reason h3 { font-size: 16px; }
   .archive-detail-reason p { font-size: 14px; }
   .archive-detail-contact { font-size: 12px; }

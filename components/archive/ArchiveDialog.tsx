@@ -601,7 +601,7 @@ export default function ArchiveDialog({ detail, onClose, onView }: ArchiveDialog
               so printing them made a page read 05 / 07 / 08 / 09 and look
               broken. Position keeps every page starting at 01 and never needs
               hand-maintaining — which is also why it is no longer editable. */}
-          <span data-oa-skip>{String(index + 1).padStart(2, '0')}</span><div><h3 data-oa-array="reasons" data-oa-work={reason.id} data-oa-field="title">{reason.title}</h3>{reason.body && <p className={reason.author ? 'archive-poem' : undefined} data-oa-array="reasons" data-oa-work={reason.id} data-oa-field="body" data-oa-raw={reason.body}><RichText text={reason.body} /></p>}{module.media && <figure className="archive-detail-fragment-media">
+          <span data-oa-skip>{String(index + 1).padStart(2, '0')}</span><div><h3 data-oa-array="reasons" data-oa-work={reason.id} data-oa-field="title">{reason.title}</h3>{reason.period && <p className="archive-detail-period" data-oa-array="reasons" data-oa-work={reason.id} data-oa-field="period"><span>{reason.period}</span></p>}{reason.body && <p className={reason.author ? 'archive-poem' : undefined} data-oa-array="reasons" data-oa-work={reason.id} data-oa-field="body" data-oa-raw={reason.body}><RichText text={reason.body} /></p>}{module.media && <figure className="archive-detail-fragment-media">
             {reason.media ? (
               reason.kind === 'video' ? (
                 <button
